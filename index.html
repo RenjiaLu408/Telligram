@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Telligram: Text-Driven Calligram Generation via Diffusion-Guided Skeleton Optimization">
+  <meta property="og:title" content="Telligram">
+  <meta property="og:description" content="Text-driven calligram generation via diffusion-guided skeleton optimization.">
+  <meta property="og:image" content="assets/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Telligram">
+  <meta name="twitter:description" content="Text-driven calligram generation via diffusion-guided skeleton optimization.">
+  <meta name="twitter:image" content="assets/teaser.png">
+  <title>Telligram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;700&family=Castoro&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --text: #1f2933;
+      --muted: #4b5563;
+      --soft: #f5f5f5;
+      --line: #e5e7eb;
+      --dark: #242424;
+      --dark-hover: #111111;
+      --link: #3273dc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #ffffff;
+      font-family: "Noto Sans", "Google Sans", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: min(100% - 32px, 1180px);
+      margin: 0 auto;
+    }
+
+    .is-max-desktop {
+      width: min(100% - 32px, 960px);
+    }
+
+    .hero {
+      padding: 3rem 0;
+    }
+
+    .hero.is-small {
+      padding: 2.4rem 0;
+    }
+
+    .is-light {
+      background: var(--soft);
+    }
+
+    .has-text-centered {
+      text-align: center;
+    }
+
+    .has-text-justified {
+      text-align: justify;
+    }
+
+    .publication-title {
+      margin: 0 auto 1rem;
+      max-width: 1020px;
+      font-family: "Google Sans", "Noto Sans", Arial, sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.55rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .publication-authors {
+      margin: 0.35rem auto;
+      color: var(--text);
+      font-size: 1.22rem;
+      line-height: 1.45;
+    }
+
+    .publication-authors.institution {
+      color: var(--muted);
+    }
+
+    .author-block {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .eql-cntrb {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .publication-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1.45rem;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.55rem;
+      padding: 0.48rem 1.02rem;
+      border-radius: 999px;
+      background: var(--dark);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .button:hover {
+      background: var(--dark-hover);
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .button .icon {
+      margin-right: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .teaser {
+      padding-top: 0;
+    }
+
+    .teaser img,
+    .paper-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .subtitle {
+      margin: 1rem 0 0;
+      color: #303846;
+      font-size: 1.16rem;
+      font-weight: 400;
+      line-height: 1.58;
+    }
+
+    .section {
+      padding: 3rem 0;
+    }
+
+    .title {
+      margin: 0 0 1.2rem;
+      font-family: "Google Sans", "Noto Sans", Arial, sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      letter-spacing: 0;
+    }
+
+    .content {
+      font-size: 1.08rem;
+    }
+
+    .content p {
+      margin: 0;
+    }
+
+    .paper-figure {
+      margin: 0 auto 2.6rem;
+      width: min(100%, 980px);
+    }
+
+    .paper-figure:last-child {
+      margin-bottom: 0;
+    }
+
+    .comparison-carousel {
+      position: relative;
+      margin: 0 auto;
+      width: min(100%, 980px);
+    }
+
+    .comparison-frame {
+      overflow: hidden;
+      width: 100%;
+      transition: height 240ms ease;
+    }
+
+    .comparison-track {
+      display: flex;
+      align-items: flex-start;
+      transition: transform 240ms ease;
+    }
+
+    .comparison-slide {
+      flex: 0 0 100%;
+      width: 100%;
+    }
+
+    .comparison-slide .paper-figure {
+      width: 100%;
+    }
+
+    .comparison-slide .paper-figure:not(:last-child) {
+      margin-bottom: 2.2rem;
+    }
+
+    .comparison-slide img.compact-comparison {
+      width: auto;
+      max-width: 100%;
+      max-height: 270px;
+      margin: 0 auto;
+    }
+
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+    }
+
+    .carousel-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.35rem;
+      height: 2.35rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--dark);
+      color: #ffffff;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .carousel-btn:hover {
+      background: var(--dark-hover);
+    }
+
+    .carousel-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .carousel-dot {
+      width: 0.58rem;
+      height: 0.58rem;
+      border: 0;
+      border-radius: 999px;
+      background: #c4c4c4;
+      cursor: pointer;
+    }
+
+    .carousel-dot.is-active {
+      width: 1.45rem;
+      background: var(--dark);
+    }
+
+    .figure-caption {
+      margin: 1rem auto 0;
+      max-width: 960px;
+      color: #303846;
+      font-size: 1.08rem;
+      line-height: 1.58;
+    }
+
+    .figure-caption strong,
+    .subtitle strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    pre {
+      margin: 0;
+      padding: 1.25rem;
+      overflow-x: auto;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: #111827;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      white-space: pre;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    .footer {
+      padding: 2.2rem 0;
+      border-top: 1px solid var(--line);
+      background: #fafafa;
+      color: var(--muted);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    @media (max-width: 720px) {
+      .container,
+      .is-max-desktop {
+        width: min(100% - 24px, 1180px);
+      }
+
+      .hero {
+        padding: 2.3rem 0;
+      }
+
+      .section {
+        padding: 2.35rem 0;
+      }
+
+      .publication-title {
+        font-size: 2.05rem;
+      }
+
+      .publication-authors,
+      .subtitle,
+      .content,
+      .figure-caption {
+        font-size: 1rem;
+      }
+
+      .publication-links {
+        gap: 0.55rem;
+      }
+
+      .comparison-slide img.compact-comparison {
+        width: 100%;
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="publication-title">Telligram: Text-Driven Calligram Generation via Diffusion-Guided Skeleton Optimization</h1>
+
+      <div class="publication-authors">
+        <span class="author-block">Tianci Shi<sup>1</sup>,</span>
+        <span class="author-block">Pengfei Xu<sup>*,1</sup></span>
+      </div>
+
+      <div class="publication-authors institution">
+        <span class="author-block"><sup>1</sup>CSSE, Shenzhen University, China</span><br>
+        <span class="author-block">Computer Graphics Forum / Pacific Graphics 2026</span>
+        <span class="eql-cntrb"><br><sup>*</sup>Corresponding Author</span>
+      </div>
+
+      <div class="publication-links" aria-label="Paper links">
+        <a class="button" href="static/paper.pdf" target="_blank" rel="noopener">
+          <span class="icon">PDF</span><span>Paper</span>
+        </a>
+        <a class="button" href="static/supplementary.pdf" target="_blank" rel="noopener">
+          <span class="icon">PDF</span><span>Supplementary</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <img src="assets/teaser.png" alt="Overview of Telligram calligram generation results">
+      <h2 class="subtitle has-text-justified">
+        <strong>Overview of Telligram.</strong> Telligram generates semantic word-level calligrams directly from text prompts while preserving letter readability, without requiring a manually provided contour or input image.
+      </h2>
+    </div>
+  </section>
+
+  <section class="section is-light" id="abstract">
+    <div class="container is-max-desktop">
+      <h2 class="title">Abstract</h2>
+      <div class="content has-text-justified">
+        <p>
+          Compact calligram generation aims to form a semantic shape while keeping letters recognizable. Most existing methods are shape-conditioned and mainly solve downstream letter layout inside a given contour. We study text-only calligram generation without an input contour. This setting is difficult because semantic shape formation and letter readability strongly interfere with each other when optimized in a single stage. Pushing the word toward a clear figure can easily damage glyph structure, while preserving readable letters can weaken the target shape. To address this difficulty, we present Telligram, a training-free, low-tuning, two-stage framework composed of Semantic Occupancy Prior Formation and Readability-Constrained Glyph Realization. The first stage uses Variational Score Distillation (VSD) with structured skeleton optimization and hierarchical gradient projection to produce a semantic occupancy prior. The second stage converts this occupancy prior into per-letter regions and reconstructs readable glyph layouts through lightweight geometric processing. The framework generates coherent and creative word-level semantic calligrams directly from text prompts.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero is-small" id="method">
+    <div class="container">
+      <h2 class="title">Method</h2>
+      <figure class="paper-figure">
+        <img src="assets/method.png" alt="Telligram method pipeline">
+        <figcaption class="figure-caption has-text-justified">
+          <strong>Two-stage pipeline of Telligram.</strong> The first stage forms a semantic occupancy prior through diffusion-guided skeleton optimization, and the second stage converts this prior into readable per-letter regions with lightweight geometric processing.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="hero is-small is-light" id="results">
+    <div class="container">
+      <h2 class="title">Results</h2>
+      <figure class="paper-figure">
+        <img src="assets/results.png" alt="Qualitative Telligram results">
+        <figcaption class="figure-caption has-text-justified">
+          <strong>Qualitative results.</strong> From only a target word and a semantic prompt, Telligram produces compact calligrams that balance the intended object shape with the recognizability of individual letters.
+        </figcaption>
+      </figure>
+      <figure class="paper-figure">
+        <img src="assets/diversity.png" alt="Diverse Telligram outputs">
+        <figcaption class="figure-caption has-text-justified">
+          <strong>Output diversity.</strong> The framework supports diverse semantic concepts and word layouts while retaining a coherent whole-word structure.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="hero is-small" id="comparison">
+    <div class="container">
+      <h2 class="title">Comparison</h2>
+      <div class="comparison-carousel" data-carousel>
+        <div class="comparison-frame">
+          <div class="comparison-track">
+            <div class="comparison-slide">
+              <figure class="paper-figure">
+                <img src="assets/comparison.png" alt="Comparison with prior calligram generation methods">
+                <figcaption class="figure-caption has-text-justified">
+                  <strong>Comparison with prior methods.</strong> Compared with image- or contour-conditioned calligram generation pipelines, Telligram directly infers semantic structure from text prompts and then realizes readable glyph layouts under the generated occupancy prior.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="comparison-slide">
+              <figure class="paper-figure">
+                <img src="assets/matched_semantics_comparison.png" alt="Comparison under matched semantic information">
+                <figcaption class="figure-caption has-text-justified">
+                  <strong>Comparison under matched semantic information.</strong> Telligram focuses on converting semantic structure into a writable whole-word calligram while maintaining recognizable letter identities.
+                </figcaption>
+              </figure>
+              <figure class="paper-figure">
+                <img class="compact-comparison" src="assets/silhouette_vs_skeleton_prior.png" alt="Silhouette prior compared with skeleton prior">
+                <figcaption class="figure-caption has-text-justified">
+                  <strong>Silhouette prior and skeleton prior.</strong> Skeleton-based optimization provides a compact deformation space for semantic shape formation before the final glyph realization stage.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-controls" aria-label="Comparison carousel controls">
+          <button class="carousel-btn" type="button" data-carousel-prev aria-label="Previous comparison slide">&lsaquo;</button>
+          <div class="carousel-dots" aria-label="Comparison slide selector">
+            <button class="carousel-dot is-active" type="button" data-carousel-dot="0" aria-label="Show comparison slide 1"></button>
+            <button class="carousel-dot" type="button" data-carousel-dot="1" aria-label="Show comparison slide 2"></button>
+          </div>
+          <button class="carousel-btn" type="button" data-carousel-next aria-label="Next comparison slide">&rsaquo;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero is-small is-light" id="limitations">
+    <div class="container">
+      <h2 class="title">Limitations</h2>
+      <figure class="paper-figure">
+        <img src="assets/limitations_new.png" alt="Telligram limitations and failure cases">
+        <figcaption class="figure-caption has-text-justified">
+          <strong>Representative failure cases.</strong> The current training-free pipeline can still produce ambiguous silhouettes, lose letter identity after severe intermediate deformation, or leave branch-like support in the final glyphs. Stronger identity-preserving guidance may further improve stability.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <h2 class="title">BibTeX</h2>
+<pre><code>@misc{shi2026telligramtextdrivencalligramgeneration,
+      title={Telligram: Text-Driven Calligram Generation via Diffusion-Guided Skeleton Optimization}, 
+      author={Tianci Shi and Pengfei Xu},
+      year={2026},
+      eprint={2609.02511},
+      archivePrefix={arXiv},
+      primaryClass={cs.GR},
+      url={https://arxiv.org/abs/2609.02511}, 
+}</code></pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container is-max-desktop">
+      This page follows the layout style of common academic project pages.
+    </div>
+  </footer>
+  <script>
+    const carousel = document.querySelector('[data-carousel]');
+    if (carousel) {
+      const track = carousel.querySelector('.comparison-track');
+      const dots = Array.from(carousel.querySelectorAll('[data-carousel-dot]'));
+      const prev = carousel.querySelector('[data-carousel-prev]');
+      const next = carousel.querySelector('[data-carousel-next]');
+      let currentSlide = 0;
+
+      function showSlide(index) {
+        currentSlide = (index + dots.length) % dots.length;
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+        dots.forEach((dot, dotIndex) => {
+          dot.classList.toggle('is-active', dotIndex === currentSlide);
+        });
+        updateFrameHeight();
+      }
+
+      function updateFrameHeight() {
+        const slide = track.children[currentSlide];
+        const frame = carousel.querySelector('.comparison-frame');
+        frame.style.height = `${slide.offsetHeight}px`;
+      }
+
+      prev.addEventListener('click', () => showSlide(currentSlide - 1));
+      next.addEventListener('click', () => showSlide(currentSlide + 1));
+      dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => showSlide(index));
+      });
+      window.addEventListener('load', updateFrameHeight);
+      window.addEventListener('resize', updateFrameHeight);
+      updateFrameHeight();
+    }
+  </script>
+</body>
+</html>
