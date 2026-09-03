@@ -414,18 +414,36 @@
   <section class="hero is-small is-light" id="results">
     <div class="container">
       <h2 class="title">Results</h2>
-      <figure class="paper-figure">
-        <img src="assets/results.png" alt="Qualitative Telligram results">
-        <figcaption class="figure-caption has-text-justified">
-          <strong>Qualitative results.</strong> From only a target word and a semantic prompt, Telligram produces compact calligrams that balance the intended object shape with the recognizability of individual letters.
-        </figcaption>
-      </figure>
-      <figure class="paper-figure">
-        <img src="assets/diversity.png" alt="Diverse Telligram outputs">
-        <figcaption class="figure-caption has-text-justified">
-          <strong>Output diversity.</strong> The framework supports diverse semantic concepts and word layouts while retaining a coherent whole-word structure.
-        </figcaption>
-      </figure>
+      <div class="comparison-carousel" data-carousel>
+        <div class="comparison-frame">
+          <div class="comparison-track">
+            <div class="comparison-slide">
+              <figure class="paper-figure">
+                <img src="assets/results.png" alt="Qualitative Telligram results">
+                <figcaption class="figure-caption has-text-justified">
+                  <strong>Qualitative results.</strong> From only a target word and a semantic prompt, Telligram produces compact calligrams that balance the intended object shape with the recognizability of individual letters.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="comparison-slide">
+              <figure class="paper-figure">
+                <img src="assets/diversity.png" alt="Diverse Telligram outputs">
+                <figcaption class="figure-caption has-text-justified">
+                  <strong>Output diversity.</strong> The framework supports diverse semantic concepts and word layouts while retaining a coherent whole-word structure.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-controls" aria-label="Results carousel controls">
+          <button class="carousel-btn" type="button" data-carousel-prev aria-label="Previous results slide">&lsaquo;</button>
+          <div class="carousel-dots" aria-label="Results slide selector">
+            <button class="carousel-dot is-active" type="button" data-carousel-dot="0" aria-label="Show results slide 1"></button>
+            <button class="carousel-dot" type="button" data-carousel-dot="1" aria-label="Show results slide 2"></button>
+          </div>
+          <button class="carousel-btn" type="button" data-carousel-next aria-label="Next results slide">&rsaquo;</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -504,8 +522,7 @@
     </div>
   </footer>
   <script>
-    const carousel = document.querySelector('[data-carousel]');
-    if (carousel) {
+    document.querySelectorAll('[data-carousel]').forEach((carousel) => {
       const track = carousel.querySelector('.comparison-track');
       const dots = Array.from(carousel.querySelectorAll('[data-carousel-dot]'));
       const prev = carousel.querySelector('[data-carousel-prev]');
@@ -535,7 +552,7 @@
       window.addEventListener('load', updateFrameHeight);
       window.addEventListener('resize', updateFrameHeight);
       updateFrameHeight();
-    }
+    });
   </script>
 </body>
 </html>
