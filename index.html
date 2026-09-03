@@ -210,6 +210,10 @@
       transition: transform 240ms ease;
     }
 
+    .comparison-carousel[data-carousel-mode="bottom-align"] .comparison-track {
+      align-items: flex-end;
+    }
+
     .comparison-slide {
       flex: 0 0 100%;
       width: 100%;
@@ -414,7 +418,7 @@
   <section class="hero is-small is-light" id="results">
     <div class="container">
       <h2 class="title">Results</h2>
-      <div class="comparison-carousel" data-carousel>
+      <div class="comparison-carousel" data-carousel data-carousel-mode="bottom-align">
         <div class="comparison-frame">
           <div class="comparison-track">
             <div class="comparison-slide">
@@ -539,9 +543,16 @@
       }
 
       function updateFrameHeight() {
-        const slide = track.children[currentSlide];
         const frame = carousel.querySelector('.comparison-frame');
-        frame.style.height = `${slide.offsetHeight}px`;
+        const slides = Array.from(track.children);
+        if (carousel.dataset.carouselMode === 'bottom-align') {
+          frame.style.height = 'auto';
+          const maxHeight = Math.max(...slides.map((slide) => slide.offsetHeight));
+          frame.style.height = `${maxHeight}px`;
+        } else {
+          const slide = slides[currentSlide];
+          frame.style.height = `${slide.offsetHeight}px`;
+        }
       }
 
       prev.addEventListener('click', () => showSlide(currentSlide - 1));
